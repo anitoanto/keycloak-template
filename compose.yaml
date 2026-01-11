@@ -1,0 +1,28 @@
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.4.0
+    container_name: ${KEYCLOAK_CONTAINER_NAME}
+    command: start
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KC_BOOTSTRAP_ADMIN_USERNAME}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_BOOTSTRAP_ADMIN_PASSWORD}
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://${POSTGRES_CONTAINER_NAME}:${POSTGRES_CONTAINER_PORT}/${POSTGRES_DB}
+      KC_DB_USERNAME: ${POSTGRES_USER}
+      KC_DB_PASSWORD: ${POSTGRES_PASSWORD}
+      KC_HTTP_ENABLED: true
+      KC_HOSTNAME: ${KEYCLOAK_HOSTNAME}
+      KC_PROXY_HEADERS: xforwarded
+      KC_HTTP_RELATIVE_PATH: ${KEYCLOAK_HOSTNAME_PATH}
+
+    ports:
+      - "${KEYCLOAK_PORT}:8080"
+    networks:
+      - specified_network
+    restart: unless-stopped
+
+networks:
+  specified_network:
+    name: ${DOCKER_NETWORK_NAME}
+    driver: bridge
+    external: ${DOCKER_EXTERNAL_NETWORK}
